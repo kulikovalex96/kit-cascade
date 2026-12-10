@@ -1,0 +1,422 @@
+KIT Cascade V1.0 — Installation and maintenance
+English companion to the original Russian INSTALL.txt
+Copyright (c) 2026 Kulikov Tech
+
+Target operating systems: Ubuntu 24.04 / 26.04 (amd64).
+Compatibility with every hosting provider is not guaranteed. Xray 26.11.9.
+
+This English guide is a separate companion document for the unchanged V1.0
+installer. The original Russian guide remains unchanged. Section numbers and
+menu item numbers follow the original guide (there is no section 4).
+Some installer prompts and menu labels may be in Russian.
+
+Testing scope: V1.0 was verified by upgrading both nodes from 09-RC1.
+A clean installation of V1.0, live recovery/cleanup, EGRESS replacement,
+IPv4 changes and maximum-load scenarios have not yet been practically verified
+for this release. The procedures below describe the implemented workflows, not
+additional successful live tests. See the repository README for the full
+verification scope and known limitations.
+
+1. Preparation and download
+
+Obtain KIT-Cascade.run, INSTALL.txt and SHA256SUMS.txt from a trusted source.
+This English companion may be used instead of the Russian guide for reading.
+Compare the installer's SHA256 against the checksum from an independent trusted
+channel. SHA256SUMS.txt is not a digital signature.
+
+Windows PowerShell (from the directory containing the files):
+
+Get-FileHash .\KIT-Cascade.run -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+
+Compare all 64 characters of the installer checksum. Do not run the file if
+there is a mismatch. For this English document, the optional separate file
+INSTALL.en.txt.sha256 contains its own checksum; it does not replace the
+original release checksums.
+
+Copy the installer to both VPS instances using Termius SFTP, to
+/root/KIT-Cascade.run, or use PowerShell (replace EGRESS_IP and EDGE_IP with the
+actual addresses; use your existing trusted SSH access):
+
+scp .\KIT-Cascade.run root@EGRESS_IP:/root/KIT-Cascade.run
+scp .\KIT-Cascade.run root@EDGE_IP:/root/KIT-Cascade.run
+
+The package-check command does not install KIT. Run it on each VPS after
+checking the outer installer hash:
+
+bash /root/KIT-Cascade.run package-check
+
+On a host without Python, only the embedded payload hash is checked.
+If root SSH access is unavailable, use your existing trusted access and sudo;
+do not change SSH settings merely to install KIT.
+
+* Understanding package-check results:
+
+  EMBEDDED_PAYLOAD_SHA256: MATCH — the SHA256 of the embedded payload matches
+  the expected value.
+
+  RELEASE_INTERNAL_PINS: MATCH; VERIFY_OUTER_SHA256_SEPARATELY — the internal
+  release checksums match. Verify the SHA256 of KIT-Cascade.run itself
+  separately against a trusted source.
+
+  RESULT: PACKAGE_CHECK_COMPLETE; NO_INSTALLATION — the package check is
+  complete; no installation was performed. On a VPS without Python, only the
+  embedded payload can be checked.
+
+  MATCH means the checked data matches. It does not establish the security of
+  the entire VPS or authenticate the source of the package.
+
+2. Installation on clean VPS instances
+
+Begin with EGRESS (the exit node; typically a VPS outside your local region).
+With the V1.0 installer already uploaded to /root on both servers, run on
+EGRESS as root:
+
+bash /root/KIT-Cascade.run
+
+Choose 1. Enter the public IPv4 addresses of EGRESS and EDGE. The installer
+checks the environment, selects a port and installs the required components.
+If the port is occupied, follow the suggested alternative.
+If the hosting provider has a network firewall, allow the selected EGRESS TCP
+port from the public IPv4 of EDGE. Do not change unrelated services or rules
+unnecessarily.
+Expected result: EGRESS_LOCAL_READY; EDGE_NOT_YET_INSTALLED.
+
+Transfer the peer parameters and install EDGE. Using root SFTP, transfer
+/root/peer-for-edge.json from EGRESS to the same path on EDGE.
+Do not open or publish its contents: the file contains access parameters.
+If using PowerShell, work in a private local directory:
+
+scp -p root@EGRESS_IP:/root/peer-for-edge.json .\peer-for-edge.json
+scp -p .\peer-for-edge.json root@EDGE_IP:/root/peer-for-edge.json
+
+On EDGE:
+
+bash /root/KIT-Cascade.run
+
+Choose 2. You do not need to enter the IP addresses again. If the provider has
+an external network firewall, allow clients to reach the selected EDGE TCP
+port. Expected result: EDGE_LOCAL_CASCADE_ACCEPTANCE_PASS.
+After successful transfer, remove the temporary local JSON copy from your
+private directory. Do not blindly remove working server files.
+
+* Installation results:
+
+  EGRESS_LOCAL_READY; EDGE_NOT_YET_INSTALLED — local installation of the exit
+  node is complete. Install EDGE next. A complete client cascade has not yet
+  been verified.
+
+  EDGE_LOCAL_CASCADE_ACCEPTANCE_PASS — local EDGE acceptance checks passed,
+  including authenticated HTTPS through the cascade with a temporary test
+  profile, denial of direct egress for the EDGE service UID, and rejection
+  after revoking the temporary test profile. This is not an external check
+  from a phone or PC. Connect a real client device and verify HTTPS and the
+  exit IPv4 address.
+
+3. Client profile management
+
+On EDGE, enter:
+
+cascade
+
+1 — create a profile; 2 — revoke a profile; 3 — retrieve an existing profile;
+0 — exit.
+
+Option 3 displays a list of active profiles. Select a number to obtain its
+existing link and QR code (the link remains available if QR generation fails).
+This operation does not generate new keys, create duplicates or change the
+profile. Do not publish links or QR codes or include them in test reports.
+A separate profile for each user/device is a useful management convention.
+There is no KIT-imposed device count limit; a user may use one link or QR
+code on multiple devices.
+
+Use a client supporting VLESS TCP/RAW REALITY XTLS Vision. Possible iOS client
+options include Streisand, HAPP, UXway, INCY and Hiddify; Android also has
+compatible clients. These are examples, not a guarantee of compatibility for
+all listed apps or versions. In earlier testing (09-RC1), v2rayNG 2.4.5 on
+Android and HAPP 6.5.0 on iOS worked. Connectivity problems occurred with
+HAPP 4.13.0 on Android using an older Xray core. The exact cause was not
+established. If you encounter similar problems, try a compatible client with
+an up-to-date Xray core. This does not establish that all older cores are
+incompatible. These clarifications follow the public README rather than the
+categorical wording in the original Russian guide.
+
+Verify HTTPS and exit IP from the actual client device. RX/TX statistics apply
+to the entire network interface, not individual profiles; they are not precise
+billing figures. Do not add the EDGE and EGRESS traffic totals together.
+
+5. Maintenance menu
+
+On a node with KIT installed:
+
+bash /root/KIT-Cascade.run
+
+EDGE:
+  1 — check operation; 2 — replace EGRESS; 3 — create backup;
+  4 — restore; 0 — exit.
+
+EGRESS:
+  1 — check operation; 2 — change IPv4; 3 — export peer parameters;
+  4 — create backup; 5 — restore; 0 — exit.
+
+Local checks do not guarantee external availability. When needed, test a real
+client profile from a device.
+
+* Results of option 1, Check operation:
+
+  EGRESS_PRIVATE_DNS_LOOKUP_PASS — in the running Xray service environment
+  (its separate resolv.conf and service UID kit-xray), a system DNS lookup of
+  the test domain returned a public IPv4. This tests DNS availability in the
+  service environment, not every DNS query inside Xray. PRIVATE refers to the
+  separate resolver environment, not to DNS encryption.
+
+  LOCAL_EGRESS_UID_HTTPS_AND_LOOPBACK_INGRESS_DENIAL_PASS — a control HTTPS
+  request to a test resource from root and from UID kit-xray succeeded
+  (HTTP 200). An incoming TCP connection from 127.0.0.1 to the EGRESS port was
+  denied, and the firewall drop counter increased. This verifies the tested
+  local ingress restriction, not all external access scenarios.
+
+  RESULT: EXISTING_KIT_LOCAL_CHECK_PASS; EXTERNAL_CONNECTIVITY_NOT_TESTED —
+  the local check of the existing KIT installation completed successfully.
+  On EGRESS, the two checks above are also performed. On EDGE, option 1 checks
+  local runtime integrity/state and protection without repeating the full
+  temporary-profile test. In neither case is availability from a real client
+  device established by this menu option.
+
+  Practical interpretation: a LOCAL_CHECK_PASS result means that the local
+  check did not detect a problem. If an old profile does not work, do not
+  automatically reinstall KIT. Check the real device's connection and expected
+  exit IPv4, then diagnose the external path.
+
+  EGRESS_PEER_EXPORT_READY; EXTERNAL_CONNECTIVITY_NOT_TESTED — the peer
+  parameter file for EDGE is ready. Test connectivity separately.
+
+6. Replacing EGRESS
+
+6.1. New exit VPS / different provider
+
+Install EGRESS from scratch (section 2), specifying the public address of the
+existing EDGE. The old EGRESS may be unavailable. Transfer the new
+peer-for-edge.json to the existing EDGE as described in section 2. On EDGE:
+
+bash /root/KIT-Cascade.run
+
+Choose 2, replace EGRESS ("Заменить EGRESS"), and confirm the operation.
+EDGE checks authenticated access to the new EGRESS and the expected exit IP
+before switching. If successful, the design preserves EDGE's local keys, port
+and client profiles; check the previous links on an actual device. Active
+connections may be interrupted. Traffic statistics for the new exit VPS start
+separately. If replacing both nodes with new addresses, perform a clean
+installation; old links containing the previous EDGE IPv4 will not work
+automatically.
+
+6.2. Additional IPv4 on the same EGRESS
+
+Obtain a new IPv4 from the provider. Confirm that it is routed to the VPS and
+that the necessary TCP port is reachable. On EGRESS:
+
+bash /root/KIT-Cascade.run
+
+Choose 2, change IPv4, and enter the new address. If it is already configured
+on the network interface in use, KIT uses it. If not, only an explicitly
+confirmed additional /32 IPv4 routed by the provider through the existing
+interface and gateway is supported. Do not confirm this option if the provider
+requires a different gateway, separate interface or special routing; configure
+the address using the provider's standard method first.
+
+KIT does not rewrite netplan, DHCP, the system route, SSH or unrelated rules.
+For a KIT-managed /32, a KIT service provides address restoration at boot.
+For an OS-configured address, the OS configuration is responsible. The old
+address is not automatically removed. The KIT incoming listener and the user
+traffic freedom outbound are bound to the selected IPv4. Service DNS, TLS
+fallback and other system traffic may continue using the old route/address.
+This is not a global change of the VPS IP address.
+
+After the change, transfer the updated peer-for-edge.json to EDGE, choose
+replace EGRESS and check availability and the exit IP using an existing
+profile. If export failed after a confirmed IPv4 change, use option 3 to export
+the parameters. Do not blindly repeat the address change.
+
+* Results of EGRESS changes:
+
+  NEW_PEER_AUTHENTICATED_HTTPS_AND_EXIT_IP: PASS — authenticated HTTPS and
+  the expected exit IP through the new EGRESS were verified before switching
+  EDGE.
+
+  EXISTING_PROFILE_HTTPS_AND_EXIT_IP: PASS — after the change, an existing
+  profile passed a local HTTPS and exit-IP check. Still verify the actual
+  client device. If there are no active profiles,
+  NO_ACTIVE_PROFILE: FULL_CASCADE_NOT_TESTED means that the full cascade was
+  not tested.
+
+  PEER_CHANGE_LOCAL_COMMIT_PASS — the EGRESS change on EDGE has been committed
+  after the prescribed checks. Test the previous client links on a device.
+
+  EGRESS_IPV4_CHANGED; TRANSFER_PEER_AND_SWITCH_EDGE — the exit node's IPv4
+  changed. Transfer the new parameters and switch EDGE.
+  EGRESS_LOCAL_CHECK: PASS; EDGE_SWITCH_REQUIRED means that EGRESS passed its
+  local check, but this alone is insufficient to restore the cascade.
+
+  PEER_ALREADY_CURRENT / IPV4_ALREADY_CURRENT; NO_CHANGES — the requested
+  state is already in place; no changes were made.
+
+  PREVIOUS_CONFIGURATION_RESTORED; REMOTE_CONNECTIVITY_NOT_PROVEN — the
+  previous configuration was restored; its external availability has not
+  been established.
+
+7. Backup and recovery
+
+7.1. Creating a backup
+
+On each current V1.0 node, after local acceptance:
+
+bash /root/KIT-Cascade.run
+
+Choose EDGE 3 or EGRESS 4 to create a backup. The menu provides a path such as
+/root/KIT-Cascade-EDGE-<suffix>.json or
+/root/KIT-Cascade-EGRESS-<suffix>.json.
+Independent role-specific backups contain the current data, keys, historical
+installation model and cumulative traffic accounting at the moment of backup.
+Xray is not restarted; the checkpoint is not rewritten. The archive contains
+no executable code.
+
+Download the exact file using SFTP into a protected local directory, or use
+PowerShell (substitute the actual path shown by the menu; do not blindly use
+these placeholders):
+
+scp -p root@EDGE_IP:/root/EDGE_BACKUP_FILENAME.json .\EDGE-backup.json
+scp -p root@EGRESS_IP:/root/EGRESS_BACKUP_FILENAME.json .\EGRESS-backup.json
+
+The backup contains secrets and is not encrypted. SHA256 checks integrity,
+not authenticity. On the VPS the file mode is 0600. Do not publish the
+contents; keep the backup off-server in a protected/encrypted directory.
+Do not confuse the two roles. Create an up-to-date backup after creating or
+revoking profiles or replacing EGRESS. There is no automatic backup schedule.
+
+* Backup results:
+
+  Backup: /root/KIT-Cascade-<role>-<suffix>.json (0600) — the file was written
+  on the VPS. Mode 0600 grants read and write access to the owner, not to the
+  group or other users. The backup contains secrets and is unencrypted.
+
+  RESULT: PORTABLE_BACKUP_CREATED; RESTORE_NOT_TESTED — the backup was created,
+  reread and checked by the installer (checksum, structure and agreement of
+  the saved data with the generated snapshot). A restore from it was not
+  performed. This is a normal successful backup result, not an error.
+
+  Next, download and securely store the backup off-server. Merely creating a
+  file on a VPS does not protect against loss of the entire server. Do not
+  erase a working KIT installation merely to test the backup. Do not publish
+  JSON, QR codes or links.
+
+7.2. Recovery
+
+Recovery is designed for the existing node or a compatible environment with
+its previous IPv4, the same interfaces, the previous available service UID
+(which must match the UID selected by the normal preflight), prepared
+dependencies and no installed KIT. Automatic adaptation of the backup to an
+arbitrary new VPS or IP is not supported. For a new EGRESS with a different IP,
+use section 6.1 (as clarified in the repository's user guide notes).
+
+The old instance must be shut down. An old backup may lose profiles/traffic
+created after it and reactivate revoked profiles. With a working Xray,
+cleanup before restoring is permitted only with a verified backup representing
+the same current profile/node state; even then later traffic may remain only
+in quarantine.
+
+Transfer the verified installer as described in section 1 and the appropriate
+backup file to the target VPS using SFTP, at the fixed path
+/root/KIT-Cascade-backup.json, or through PowerShell:
+
+scp -p .\EDGE-backup.json root@EDGE_IP:/root/KIT-Cascade-backup.json
+
+For EGRESS:
+
+scp -p .\EGRESS-backup.json root@EGRESS_IP:/root/KIT-Cascade-backup.json
+
+On the target VPS, as root, check that the uploaded file is a regular file,
+owned by root and protected (SFTP/SCP should preserve the private mode;
+if necessary set 0600 only on this known file):
+
+chmod 0600 /root/KIT-Cascade-backup.json
+bash /root/KIT-Cascade.run
+
+If KIT is not installed, choose 1, restore. If KIT is installed, choose
+EDGE 4 or EGRESS 5. The installer explains the need for approved cleanup
+and checks whether recovery is possible. For conflicts see section 8.
+Do not confirm cleanup until you have checked that the backup is current and
+the recovery requirements are met. After successful cleanup, run the same
+installer again. It detects the fixed-path file and offers recovery.
+Check the role and date; enter RESTORE to confirm.
+Expected result: RESTORE_LOCAL_PASS; CLIENT_TEST_REQUIRED; TRAFFIC_GAP_RECORDED.
+
+Testing the real previous client links is mandatory. Traffic accounting
+preserves the total at the time of backup, with one recorded continuity gap.
+The backup is not deleted automatically. After successful verification,
+retain it off-server and securely remove it from the fixed input path so
+that a later clean installation does not select recovery by accident.
+Recovery over an active KIT installation without cleanup is not supported.
+Recovery on an arbitrary new IP or without the necessary dependencies is not
+guaranteed.
+
+* Recovery results:
+
+  RESTORE_LOCAL_PASS — local installation from the backup completed; runtime
+  and state were checked.
+
+  CLIENT_TEST_REQUIRED — verify an old link, HTTPS and the exit IPv4 from a
+  real client device.
+
+  TRAFFIC_GAP_RECORDED — accumulated traffic at backup time was preserved and
+  one counter continuity gap was recorded. Traffic after the backup date is
+  not recovered from that backup. This is an expected result, not an error.
+
+8. Conflicting installations / cleanup
+
+If the installer detects an unconfirmed state before starting an operation,
+it may offer option 1, Check whether safe KIT cleanup is possible
+("Проверить возможность безопасной очистки KIT"). This is not forced removal
+of every conflict.
+
+Only if the historical stage, paths, systemd units and ownership of network
+components are confirmed, the installer displays the exact list, stops and
+disables its own services (if safe shutdown is established), removes only
+its own KIT table and confirmed service user/group, and moves its own files
+into a private directory /root/KIT-Cascade-quarantine-*.
+Existing IP addresses, system packages, SSH, Tailscale, unrelated files,
+firewall rules and services are not cleaned up. Quarantine contains secrets
+and is not a portable backup. Quarantine is not automatically deleted.
+
+If necessary, enter CLEAN KIT only after explicitly deciding to give up the
+current installation. Result: KIT_QUARANTINED; INSTALLATION_NOT_RUN.
+Run the installer again for a clean installation (if there is no fixed-path
+backup file) or recovery. Do not use this workflow for a normal upgrade.
+
+If ownership is not established, there is unknown active code, an unrelated
+unit/dependency/table, unknown UID, unconfirmed or damaged stage, a separate
+unfinished transaction, or an APT/bootstrap or cleanup-intent conflict,
+KIT stops safely. A conflicting user/group alone, without a confirmed
+installation, is not removed. If cleanup is incomplete, retain the log and
+quarantine; automatic retries are not provided. The bootstrap lock is not
+removed automatically: an older format does not prove that the lock is stale.
+Do not start other KIT operations following incomplete cleanup. Do not disable
+firewall, SSH or Tailscale or manually remove logs. On STOP, report only the
+safe error code.
+
+* Cleanup results and general status labels:
+
+  KIT_QUARANTINED; INSTALLATION_NOT_RUN — confirmed KIT components were moved
+  to quarantine; installation or recovery has not started yet. Follow
+  sections 7.2/8; do not blindly repeat cleanup.
+
+  PASS — the particular check passed, not every possible product test.
+
+  NOT_TESTED / NOT_PROVEN — the stated property was not tested / established
+  by this operation. This is not the same as FAIL.
+
+  STOP: <code>; RETAIN_ACTUAL_STATE; DO_NOT_REPLAY — the operation stopped.
+  Retain the actual state and safe error code; do not repeat actions or delete
+  logs until the reason is understood. If STOP occurs after the start of an
+  operation, changes may already have taken place.
+
+End of English guide.

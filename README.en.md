@@ -10,6 +10,22 @@
 
 Manage client profiles and maintain your own two-server network from an interactive command-line interface, without a separate web panel or database. KIT is free and open source under the MIT license for its own code. VPS hosting and other third-party services are separate costs.
 
+## Download KIT Cascade V1.0
+
+**[⬇ Download ready-to-use ZIP — 16.95 MB](https://github.com/kulikovalex96/kit-cascade/releases/download/v1.0.0/KIT-Cascade-V1.0-RELEASE-REVIEW.zip)**
+
+[⬇ KIT-Cascade.run installer](https://github.com/kulikovalex96/kit-cascade/releases/download/v1.0.0/KIT-Cascade.run) · [Russian guide](INSTALL.txt) · [English guide](INSTALL.en.txt) · [SHA256](SHA256SUMS.txt) · [All releases](https://github.com/kulikovalex96/kit-cascade/releases)
+
+Alternatively, use **Code → Download ZIP**: the `main` branch archive contains the V1.0 installer, both guides, checksums and source code. For installation, use `KIT-Cascade.run` and `INSTALL.en.txt` (or `INSTALL.txt`).
+
+V1.0 installer SHA256:
+
+```
+1413d0e77ae08d665d4d2eb4381234605695245d7cc7e61c632fa063b76bf6f1
+```
+
+Compare the hash against a trusted source before running the installer. The repository-root `SHA256SUMS.txt` covers the installer and guides; `SHA256SUMS` covers the entire repository file set except itself. The release ZIP retains its own unchanged manifest.
+
 ## Architecture
 
 ```text
@@ -33,7 +49,7 @@ Two amd64 VPS instances with public IPv4 addresses, root access and signed packa
 
 ## Installation and maintenance
 
-The original Russian user guide is [INSTALL.txt](INSTALL.txt). Use only a trusted release and verify the installer hash before running it. A checksum alone is not a digital signature. See [documentation notes](docs/USER-GUIDE-NOTES.md) for clarifications and compatibility.
+The original Russian user guide is [INSTALL.txt](INSTALL.txt); the English companion is [INSTALL.en.txt](INSTALL.en.txt). Use only a trusted release and verify the installer hash before running it. A checksum alone is not a digital signature. See [documentation notes](docs/USER-GUIDE-NOTES.md) for clarifications and compatibility.
 
 ## Verification status
 
@@ -51,4 +67,4 @@ See [build documentation](docs/BUILD.md). Original embedded documentation is ret
 
 ## Licensing and security
 
-Original KIT code is licensed under the [MIT License](LICENSE), Copyright (c) 2026 Kulikov Tech. Third-party components retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES.md), [supplemental licenses](licenses/supplement/README.md) and [security guidance](SECURITY.md). The accepted standalone installer is provided separately through [Releases](https://github.com/kulikovalex96/kit-cascade/releases). Completeness of certain license notices and exact historical geodata revisions have not been independently established; see the supplement.
+Original KIT code is licensed under the [MIT License](LICENSE), Copyright (c) 2026 Kulikov Tech. Third-party components retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES.md), [supplemental licenses](licenses/supplement/README.md) and [security guidance](SECURITY.md). The accepted standalone installer is available at the root of `main` and through [Releases](https://github.com/kulikovalex96/kit-cascade/releases). Completeness of certain license notices and exact historical geodata revisions have not been independently established; see the supplement.
