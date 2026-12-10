@@ -1,3 +1,20 @@
+# Дополнительные лицензии сторонних компонентов — KIT Cascade V1.0
+
+Материалы собраны 10.12.2026 отдельно от исходного установщика, инструкции и кода.
+
+- Код KIT — MIT, см. [LICENSE](../../LICENSE).
+- Xray v26.11.9 — MPL 2.0, см. [оригинальную лицензию](../Xray-core-MPL-2.0.txt) и [соответствующий исходный код](https://github.com/XTLS/Xray-core/tree/v26.11.9).
+- Версии связанных модулей: [Xray-linked-modules.tsv](../Xray-linked-modules.tsv). Получены корневые тексты лицензий всех 44 перечисленных Go-модулей с указанием файлов и Git-идентификаторов. Репозиторий quic-go перенаправляет на HyNetworks/quic-go; использован зафиксированный коммит.
+- Включены лицензия Go и PATENTS, отдельные дополнительные уведомления и текущие лицензионные тексты Xray-rules-dat. Проект и авторство: https://github.com/XTLS/Xray-rules-dat .
+- Атрибуция IPinfo (где применимо): IP address data powered by IPinfo (https://ipinfo.io). IPinfo Lite: https://ipinfo.io/developers/ipinfo-lite-database ; https://creativecommons.org/licenses/by-sa/4.0/ .
+- Точные исторические ревизии geodata и полнота уведомлений на уровне отдельных файлов не подтверждены. Текущие лицензии проекта не доказывают условия исторических данных. Это приложение не является юридическим заключением и не предоставляет дополнительных прав.
+
+SHA256 оригинального установщика: `1413d0e77ae08d665d4d2eb4381234605695245d7cc7e61c632fa063b76bf6f1`.
+
+Оригинальные тексты лицензий и ссылки на файлы ниже сохранены без перевода.
+
+---
+
 # Supplemental third-party license texts — KIT Cascade V1.0
 
 Collected on 2026-12-10. This supplement preserves upstream license texts separately from the original installer, instruction and source files.
@@ -23,4 +40,4 @@ Original installer SHA256: 1413d0e77ae08d665d4d2eb4381234605695245d7cc7e61c632fa
 - [06-additional-notices.txt](06-additional-notices.txt) — Git blob `0538ace416b74567d81d29e6c01443bed9da820e`
 - [07-quic-go.txt](07-quic-go.txt) — Git blob `aa7e0f21fe001996e41cb8ae53e535346079e600`
 
-The original SHA256SUMS covers the initial reviewed source tree; it remains unchanged. This index identifies the added license files separately. See ../../THIRD_PARTY_NOTICES.md for the original provenance record and limitations.
+The original SHA256SUMS covered the initial reviewed source tree; the current source manifest also covers the localized documents and license supplement. This index identifies the added license files separately. See ../../THIRD_PARTY_NOTICES.md for the original provenance record and limitations.
