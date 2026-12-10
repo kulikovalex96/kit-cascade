@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .env
 *.run
+!/KIT-Cascade.run
 *.zip
 *.pem
 *.key
