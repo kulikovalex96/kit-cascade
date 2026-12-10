@@ -28,12 +28,22 @@ Compare the hash against a trusted source before running the installer. The repo
 
 ## Architecture
 
-```text
-Client  --->  EDGE  --->  EGRESS  --->  Internet
-              VPS 1      VPS 2
+```mermaid
+flowchart TD
+    A["Client: phone / TV / PC"] -->|"VLESS REALITY"| B["EDGE — server in Russia"]
+    B -->|"Inter-node connection"| C["EGRESS — server abroad"]
+    C --> D["Internet — freedom of choice"]
 ```
 
-EDGE manages client profiles; EGRESS provides internet access. Both nodes use Xray-core 26.11.9. The same standalone installer supports both roles.
+| Component | Purpose |
+|---|---|
+| **Client** | A phone, tablet, computer, smart TV or another device on which a compatible app is available: HAPP, Hiddify, v2rayNG and others. The user imports their VLESS profile. |
+| **EDGE (VPS 1)** | Entry node: accepts connections, manages client profiles and forwards user traffic to EGRESS. |
+| **EGRESS (VPS 2)** | Exit node: receives traffic from EDGE and provides internet access through its public IPv4 address. |
+
+Servers in Russia and abroad are an example of a two-node topology, not a mandatory KIT requirement. Both nodes use Xray-core 26.11.9. The same standalone installer supports both roles.
+
+The specific client version and platform must support **VLESS TCP/RAW REALITY XTLS Vision**. The listed apps are examples, not a compatibility guarantee for all versions and devices. See the verified scenarios below.
 
 ## Features
 
